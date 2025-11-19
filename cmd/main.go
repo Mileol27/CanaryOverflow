@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"flag"
 	"fmt"
 	"log"
@@ -50,4 +51,34 @@ func main() {
 	}
 
 	fmt.Println(response)
+
+	// --- Send to Movistar using the same phone value ---
+	movistarAPI := "https://movistar-promociones.pe/public/c2c/process"
+	movistarSvc := services.NewMovistarService(movistarAPI)
+
+	movPayload := services.MovistarRequest{
+		VisitID:      "d01eaf0b-1d52-4855-b4a1-024cd542644e",
+		ContentURL:   "https://movistar-promociones.pe/s/portabilidad?keyword=Movistar%20Portabilidad",
+		ContentType:  "Website",
+		ContentID:    "MS_MV3_M_Portabilidad",
+		TemplateID:   "Movistar-10-03-2020",
+		SourceID:     "portabilidad",
+		CampaignID:   "MS_MV3_M_Portabilidad",
+		ThankyouPage: "https://movistar-promociones.pe/t/s/portabilidad/c2c",
+		FormID:       "formulario-1",
+		ButtonID:     "formulario-1_0",
+		ContactData: map[string]interface{}{
+			"phone": *phone,
+		},
+		ContactFiles: []interface{}{},
+	}
+
+	movStatus, movResp, movDataStatus, err := movistarSvc.SendC2C(context.Background(), movPayload)
+	if err != nil {
+		log.Fatalf("Movistar error: %v", err)
+	}
+	fmt.Printf("Movistar response (status=%d): %s\n", movStatus, movResp)
+	if movDataStatus != "" {
+		fmt.Printf("Movistar data.status: %s\n", movDataStatus)
+	}
 }
